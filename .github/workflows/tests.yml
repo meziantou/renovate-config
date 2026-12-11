@@ -16,9 +16,9 @@ jobs:
     name: Validate configuration and unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@v7.0.0
         with:
           node-version: 24
           cache: npm
@@ -28,7 +28,7 @@ jobs:
       - name: Validate Renovate configuration
         run: npx --no-install renovate-config-validator default.json default-automerge.json renovate.json
 
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+      - uses: actions/setup-dotnet@v6.0.0
 
       - name: Run unit tests
         run: |
@@ -37,7 +37,7 @@ jobs:
 
       - name: Upload unit test binlog
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: unit-tests-binlog
           path: | 
@@ -50,16 +50,16 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@v7.0.0
         with:
           node-version: 24
           cache: npm
 
       - run: npm ci
 
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+      - uses: actions/setup-dotnet@v6.0.0
 
       - name: Run live system tests
         run: |
@@ -70,7 +70,7 @@ jobs:
 
       - name: Upload live system test binlog
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: system-tests-binlog
           path: artifacts/system-tests.binlog
