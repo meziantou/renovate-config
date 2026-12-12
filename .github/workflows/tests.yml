@@ -28,7 +28,7 @@ jobs:
       - name: Validate Renovate configuration
         run: npx --no-install renovate-config-validator default.json default-automerge.json renovate.json
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
 
       - name: Run unit tests
         run: |
@@ -37,7 +37,7 @@ jobs:
 
       - name: Upload unit test binlog
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: unit-tests-binlog
           path: | 
@@ -59,7 +59,7 @@ jobs:
 
       - run: npm ci
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
 
       - name: Run live system tests
         run: |
@@ -70,7 +70,7 @@ jobs:
 
       - name: Upload live system test binlog
         if: always()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: system-tests-binlog
           path: artifacts/system-tests.binlog
