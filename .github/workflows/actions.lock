@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/tests.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.0.0'
-        - 'actions/setup-node@v7.0.0'
+        - 'actions/setup-node@v7.1.0'
         - 'actions/upload-artifact@v7.0.1'
 dependencies:
     'actions/checkout@v7.0.1':
@@ -19,9 +19,9 @@ dependencies:
         commit: 'sha1-a98b56852c35b8e3190ac28c8c2271da59106c68'
         owner_id: 44036562
         repo_id: 192625306
-    'actions/setup-node@v7.0.0':
-        ref: 'v7.0.0'
-        commit: 'sha1-820762786026740c76f36085b0efc47a31fe5020'
+    'actions/setup-node@v7.1.0':
+        ref: 'v7.1.0'
+        commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@v7.0.1':
