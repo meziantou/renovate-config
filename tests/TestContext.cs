@@ -5,8 +5,6 @@ using System.Text.RegularExpressions;
 using Meziantou.Framework;
 using Meziantou.Framework.InlineSnapshotTesting;
 using Meziantou.Framework.Markdown;
-using Meziantou.Framework.Markdown.Extensions.Tables;
-using Meziantou.Framework.Markdown.Syntax;
 
 namespace Meziantou.RenovateConfig.Tests;
 
@@ -126,7 +124,6 @@ internal sealed class TestContext : IAsyncDisposable
             state,
             Xunit.TestContext.Current.CancellationToken);
 
-        var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
         var results = new List<PullRequestInfo>(pullRequests.Count);
 
         foreach (var pullRequest in pullRequests.OrderBy(static item => item.Title, StringComparer.Ordinal))
@@ -134,26 +131,23 @@ internal sealed class TestContext : IAsyncDisposable
             var commits = await _github.GetPullRequestCommitsAsync(TestRepository.Owner, TestRepository.Name, pullRequest.Number, Xunit.TestContext.Current.CancellationToken);
             var merged = await _github.IsPullRequestMergedAsync(TestRepository.Owner, TestRepository.Name, pullRequest.Number, Xunit.TestContext.Current.CancellationToken);
             var updates = new List<PackageUpdateInfo>();
-            var markdown = MarkdownConverter.Parse(pullRequest.Body ?? string.Empty, pipeline);
-            var table = markdown.OfType<Table>().FirstOrDefault();
-            if (table is not null)
+            var markdown = MarkdownSyntaxTree.ParseText(pullRequest.Body ?? string.Empty, MarkdownParseOptions.GitHubFlavored);
+            var table = markdown.GetRoot().ChildNodes().OfType<MarkdownTableSyntax>().FirstOrDefault();
+            if (table?.HeaderRow is not null)
             {
-                var rows = table.OfType<TableRow>().ToArray();
-                if (rows.Length > 0)
+                var headers = table.HeaderRow.Cells.Select(static cell => cell.GetPlainText().Trim()).ToArray();
+                foreach (var row in table.Rows)
                 {
-                    var headers = rows[0].Select(static cell => cell.InnerText()).ToArray();
-                    foreach (var row in rows.Skip(1))
-                    {
-                        updates.Add(new PackageUpdateInfo(
-                            RemoveSourceLink(GetCell("Package")?.InnerText()),
-                            GetCell("Type")?.InnerText().Trim(),
-                            ScrubVersions(GetCell("Update")?.InnerText().Trim())));
+                    var cells = row.Cells.ToArray();
+                    updates.Add(new PackageUpdateInfo(
+                        RemoveSourceLink(GetCellText("Package")),
+                        GetCellText("Type"),
+                        ScrubVersions(GetCellText("Update"))));
 
-                        MarkdownObject? GetCell(string header)
-                        {
-                            var index = Array.IndexOf(headers, header);
-                            return index >= 0 && index < row.Count ? row[index] : null;
-                        }
+                    string? GetCellText(string header)
+                    {
+                        var index = Array.IndexOf(headers, header);
+                        return index >= 0 && index < cells.Length ? cells[index].GetPlainText().Trim() : null;
                     }
                 }
             }
